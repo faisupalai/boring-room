@@ -1,0 +1,10 @@
+# PyScript config: copies the game modules into the in-browser Python file system
+name = "Boring Room"
+
+[files]
+"./config.py" = ""
+"./audio.py" = ""
+"./gesture.py" = ""
+"./camera.py" = ""
+"./game.py" = ""
+"./render.py" = ""

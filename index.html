@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Boring Room</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Sarabun:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* Boring Room — turn an ordinary room into the most exciting one: Time-Crisis-style hand-gun shooter over the phone camera */
+:root{--steel:#1b2329;--steel2:#2c3740;--ink:#eef3f6;--accent:#ff8a1f;--blue:#3fa9ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.5 Sarabun,system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#vid,#cv{position:fixed;inset:0;width:100vw;height:100vh}
+body{background:#000 url(assets/room.jpg) center/cover no-repeat}
+body:not(.py-ready) #goCam{opacity:.55;pointer-events:none}
+body:not(.py-ready) #goCam::after{content:'…'}
+#vid{object-fit:cover;background:transparent}
+#menu{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.5);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:max(16px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+#menu .stage{display:grid;place-items:center;min-height:0}
+#menu .title{text-align:center}
+#menu h1{font:400 clamp(44px,11vw,104px)/.95 'Russo One',sans-serif;margin:0;color:#fff;letter-spacing:1px;text-shadow:0 4px 0 rgba(0,0,0,.45),0 0 28px rgba(0,0,0,.5)}
+#menu h1 span{display:block;color:var(--accent)}
+#menu .howto{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:1;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+#menu .howto svg{width:clamp(130px,19vw,220px);height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+#menu .steps{position:relative;height:1.6em;width:clamp(170px,22vw,240px);text-align:center;font-weight:700;font-size:clamp(13px,1.6vw,16px);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.9)}
+#menu .steps span{position:absolute;inset:0;opacity:0;animation:step 3.6s infinite}
+#menu .steps span:nth-child(2){animation-delay:1.2s}#menu .steps span:nth-child(3){animation-delay:2.4s}
+@keyframes step{0%{opacity:0;transform:translateY(6px)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0}}
+#thumb{transform-origin:94px 66px;animation:cock 3.6s infinite cubic-bezier(.5,0,.3,1)}
+@keyframes cock{0%,36%{transform:rotate(0)}44%,58%{transform:rotate(62deg)}68%,100%{transform:rotate(0)}}
+#flash{opacity:0;transform-origin:214px 80px;animation:flash 3.6s infinite}
+@keyframes flash{0%,43%{opacity:0;transform:scale(.4)}45%{opacity:1;transform:scale(1.15)}53%{opacity:0;transform:scale(.8)}100%{opacity:0}}
+#gunhand{transform-origin:60px 100px;animation:kick 3.6s infinite}
+@keyframes kick{0%,44%{transform:none}46%{transform:rotate(-7deg) translateX(-4px)}56%,100%{transform:none}}
+#xhair{animation:aim 3.6s infinite ease-in-out}
+@keyframes aim{0%{transform:translate(-14px,10px)}30%,60%{transform:none}100%{transform:translate(-14px,10px)}}
+@media (prefers-reduced-motion:reduce){#thumb,#flash,#gunhand,#xhair,#menu .steps span{animation:none}#menu .steps span:first-child{opacity:1}}
+#menu .bottom{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px}
+#goCam{font:400 clamp(22px,3.4vw,30px)/1 'Russo One',sans-serif;letter-spacing:2px;padding:16px 56px;min-height:60px;border-radius:999px;margin:0;box-shadow:0 6px 0 #a8520b,0 10px 24px rgba(0,0,0,.5)}
+#goCam:active{transform:translateY(4px);box-shadow:0 2px 0 #a8520b}
+@media (orientation:portrait){#menu .stage{grid-template-rows:minmax(0,1fr) auto}#menu .howto{position:static;justify-self:end;align-self:end;margin:4px 0 6px}#menu .howto svg{width:min(38vw,200px)}}
+@media (orientation:landscape){#menu .bottom{padding-inline:clamp(0px,22vw,250px)}}
+@media (orientation:landscape) and (max-width:700px){#menu .howto svg{width:120px}#menu .steps{width:160px;font-size:12px}}
+.btn{appearance:none;border:0;border-radius:10px;padding:12px 18px;min-height:44px;font:700 16px Sarabun,sans-serif;cursor:pointer;color:#111;background:var(--accent);margin:4px 8px 4px 0}
+.btn.ghost{background:#3a4852;color:#fff}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#status{min-height:1.4em;max-width:640px;text-align:center;color:#ffd27f;font-size:14px;font-weight:700;text-shadow:0 1px 4px #000}
+#bar{position:fixed;top:8px;right:8px;display:none;gap:6px;z-index:4}
+#bar.on{display:flex}
+#bar .btn{padding:8px 12px;min-height:40px;font-size:14px;margin:0;background:rgba(20,26,30,.75);color:#fff;border:1px solid rgba(255,255,255,.2)}
+#panel{position:fixed;top:56px;right:8px;width:min(300px,92vw);background:rgba(16,21,25,.92);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:12px 14px;z-index:4;display:none;font-size:14px}
+#panel label{display:block;margin:8px 0 2px}
+#panel input[type=range]{width:100%}
+#panel output{float:right;color:var(--accent)}
+#dbgPanel{position:fixed;left:8px;top:8px;z-index:3;font:13px/1.35 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.55);padding:6px 9px;border-radius:8px;white-space:pre;pointer-events:none;display:none}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@pyscript/core@0.7.31/dist/core.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@pyscript/core@0.7.31/dist/core.js"></script>
+</head>
+<body>
+<video id="vid" playsinline muted autoplay></video>
+<canvas id="cv"></canvas>
+<div id="dbgPanel"></div>
+
+<div id="menu">
+  <div class="stage">
+    <div class="title">
+      <h1>BORING<span>ROOM</span></h1>
+    </div>
+    <div class="howto" aria-label="วิธีเล่น: ทำมือรูปปืน กดนิ้วโป้งลงเพื่อยิง">
+      <svg viewBox="0 0 280 170" role="img" aria-label="มือรูปปืน กดนิ้วโป้งลงเพื่อยิง">
+        <g id="xhair" fill="none" stroke="#5dff7a" stroke-width="4"><circle cx="252" cy="44" r="14"/><path d="M252 22v10M252 56v10M230 44h10M264 44h10"/></g>
+        <polygon id="flash" points="214,80 240,70 230,80 252,84 230,88 238,100 214,88 206,104 204,88" fill="#ffd21f" stroke="#ff8a1f" stroke-width="3" stroke-linejoin="round"/>
+        <g id="gunhand">
+          <rect x="0" y="78" width="52" height="62" rx="10" fill="#2c3740"/>
+          <rect x="40" y="66" width="80" height="76" rx="26" fill="#f2c39f" stroke="#c88b66" stroke-width="3"/>
+          <rect x="106" y="66" width="104" height="19" rx="9.5" fill="#f2c39f" stroke="#c88b66" stroke-width="3"/>
+          <rect x="106" y="84" width="96" height="19" rx="9.5" fill="#f2c39f" stroke="#c88b66" stroke-width="3"/>
+          <rect x="100" y="102" width="34" height="18" rx="9" fill="#ecb792" stroke="#c88b66" stroke-width="3"/>
+          <rect x="96" y="118" width="30" height="16" rx="8" fill="#ecb792" stroke="#c88b66" stroke-width="3"/>
+          <g id="thumb"><rect x="84" y="20" width="20" height="54" rx="10" fill="#f2c39f" stroke="#c88b66" stroke-width="3"/><path d="M88 30h12" stroke="#d9a07c" stroke-width="3" stroke-linecap="round"/></g>
+        </g>
+      </svg>
+      <div class="steps" aria-hidden="true">
+        <span>① ทำมือรูปปืน · นิ้วโป้งชี้ขึ้น</span>
+        <span>② กดนิ้วโป้งลง = ยิง!</span>
+        <span>③ ยกนิ้วโป้งขึ้น ยิงนัดต่อไป</span>
+      </div>
+    </div>
+  </div>
+  <div class="bottom">
+    <button class="btn" id="goCam">START</button>
+    <div id="status"></div>
+  </div>
+</div>
+
+<div id="bar">
+  <button class="btn" id="bCam">สลับกล้อง</button>
+  <button class="btn" id="bClr">ล้างจุดเกิด</button>
+  <button class="btn" id="bSet">ตั้งค่า</button>
+</div>
+
+<div id="panel">
+  <label>ระยะยื่นเป้าจากข้อนิ้ว <output id="o_extend"></output></label><input type="range" id="extend" min="0" max="5" step="0.1">
+  <label>Gain การเล็ง (ขยายระยะจากกลางจอ) <output id="o_gain"></output></label><input type="range" id="gain" min="1" max="2.2" step="0.05">
+  <label>ความไวไก: กดนิ้วโป้งลงกี่องศาถึงยิง (น้อย = ยิงง่าย) <output id="o_trigDrop"></output></label><input type="range" id="trigDrop" min="8" max="35" step="1">
+  <label><input type="checkbox" id="skeleton"> แสดงโครงมือ + ค่า debug</label>
+</div>
+
+<script type="py" src="./main.py" config="./pyscript.toml"></script>
+</body>
+</html>
